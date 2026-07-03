@@ -1,1 +1,48 @@
+import pandas as pd
+from sklearn.metrics.pairwise import cosine_similarity
 
+def get_recommendations():
+    # 1. Dummy Dataset (User, Movies aur Ratings)
+    data = {
+        'User': ['Amit', 'Amit', 'Amit', 'Rahul', 'Rahul', 'Rahul', 'Pooja', 'Pooja', 'Pooja'],
+        'Movie': ['Inception', 'Matrix', 'Avatar', 'Inception', 'Matrix', 'Titanic', 'Matrix', 'Avatar', 'Titanic'],
+        'Rating': [5, 4, 1, 4, 5, 2, 1, 4, 5]
+    }
+    df = pd.DataFrame(data)
+    print("--- Raw Dataset ---")
+    print(df, "\n")
+
+    # 2. Pivot Table (Rows = Users, Columns = Movies)
+    user_movie_matrix = df.pivot_table(index='User', columns='Movie', values='Rating').fillna(0)
+    print("--- User-Movie Matrix (Pivot Table) ---")
+    print(user_movie_matrix, "\n")
+
+  
+    user_similarity = cosine_similarity(user_movie_matrix)
+    user_similarity_df = pd.DataFrame(user_similarity, index=user_movie_matrix.index, columns=user_movie_matrix.index)
+    print("--- User Similarity Matrix ---")
+    print(user_similarity_df, "\n")
+
+  
+    target_user = 'Amit'
+    
+    
+    similar_users = user_similarity_df[target_user].sort_values(ascending=False).index[1:]
+    most_similar_user = similar_users[0]
+    
+    print(f"💡 {target_user}: {most_similar_user}\n")
+
+    
+    target_user_ratings = user_movie_matrix.loc[target_user]
+    similar_user_ratings = user_movie_matrix.loc[most_similar_user]
+
+    recommendations = []
+    for movie in user_movie_matrix.columns:
+        
+        if target_user_ratings[movie] == 0 and similar_user_ratings[movie] >= 4:
+            recommendations.append(movie)
+
+    print(f"🚀 Top Recommendations for {target_user}: {recommendations}")
+
+if __name__ == "__main__":
+    get_recommendations()
