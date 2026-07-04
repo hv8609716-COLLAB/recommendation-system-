@@ -30,7 +30,7 @@ def get_recommendations():
     similar_users = user_similarity_df[target_user].sort_values(ascending=False).index[1:]
     most_similar_user = similar_users[0]
     
-    print(f"💡 {target_user}: {most_similar_user}\n")
+    print(f {target_user}: {most_similar_user}\n")
 
     
     target_user_ratings = user_movie_matrix.loc[target_user]
@@ -42,7 +42,7 @@ def get_recommendations():
         if target_user_ratings[movie] == 0 and similar_user_ratings[movie] >= 4:
             recommendations.append(movie)
 
-    print(f"🚀 Top Recommendations for {target_user}: {recommendations}")
+    print(f"Top Recommendations for {target_user}: {recommendations}")
 
 if __name__ == "__main__":
     get_recommendations()
